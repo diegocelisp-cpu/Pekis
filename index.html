@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,300;1,9..144,500&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noche:#17112b; --noche2:#241a40; --rosa:#f4a3b8; --oro:#f6dc93; --texto:#f1e9f7; --suave:#b9abd0;
+  --serif:"Fraunces",Georgia,serif; --sans:"Karla",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% 0%,var(--noche2),var(--noche) 70%) fixed;color:var(--texto);font-family:var(--sans);font-size:18px;line-height:1.65;min-height:100vh;overflow-x:hidden}
+#estrellas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 24px}
+section{padding:12vh 0}
+h1,h2{font-family:var(--serif);font-weight:300;font-style:italic;line-height:1.1}
+h1{font-size:clamp(2.8rem,10vw,5.2rem);color:var(--rosa)}
+h2{font-size:clamp(1.8rem,6vw,2.6rem);margin-bottom:1.2rem}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.hero p.sub{color:var(--suave);margin:1.2rem 0 3rem;max-width:30ch}
+.contador{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:20px 12px;max-width:520px}.contador div:first-child b{font-size:clamp(2.4rem,10vw,3.8rem)}
+.contador div{border-left:1px solid rgba(244,163,184,.4);padding-left:14px}
+.contador b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(2rem,8vw,3rem);color:var(--oro);line-height:1;font-variant-numeric:tabular-nums}
+.contador span{font-size:.85rem;color:var(--suave)}
+.desde{margin-top:1.6rem;font-size:.95rem;color:var(--suave)}
+button{font:inherit;cursor:pointer;border:1px solid var(--rosa);background:transparent;color:var(--rosa);padding:.8rem 1.6rem;border-radius:999px;transition:background .2s,color .2s}
+button:hover{background:var(--rosa);color:var(--noche)}
+button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pie{text-align:center;color:var(--suave);padding:8vh 0 12vh;font-family:var(--serif);font-style:italic;font-size:1.3rem}
+.corazon{position:fixed;z-index:5;pointer-events:none;color:var(--rosa);animation:sube 1.8s ease-out forwards}
+@keyframes sube{to{transform:translateY(-160px) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+
+/* ===== Portada: sobre ===== */
+body.cerrado{overflow:hidden}
+body.cerrado main{visibility:hidden}
+main{animation:entra 1.2s ease}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+.portada{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;padding:24px;transition:opacity 1s ease,visibility 0s 1s}
+.portada.fuera{opacity:0;visibility:hidden;pointer-events:none}
+.sobre{position:relative;width:min(82vw,360px);aspect-ratio:3/2;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45));transition:transform 1s ease}
+.portada.abierto .sobre{transform:translateY(-12px) scale(1.04)}
+.cuerpo{position:absolute;inset:0;background:#f6d9e2;border-radius:6px}
+.cuerpo::before{content:"";position:absolute;inset:0;background:#efc3d1;clip-path:polygon(0 100%,50% 38%,100% 100%);border-radius:6px}
+.tapa{position:absolute;top:0;left:0;right:0;height:60%;background:#e7a9bd;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s ease;z-index:2}
+.portada.abierto .tapa{transform:rotateX(180deg)}
+.sello{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#b02a4f;color:#ffd9e3;display:grid;place-items:center;font-size:22px;z-index:3;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:opacity .4s}
+.portada.abierto .sello{opacity:0}
+.sobre-nombre{position:absolute;left:0;right:0;bottom:11%;text-align:center;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(1.3rem,5.5vw,1.8rem);color:#5a1f3a;z-index:1}
+.confirma{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,6,22,.7)}
+.confirma[hidden]{display:none}
+.dialogo{background:var(--noche2);border:1px solid rgba(246,220,147,.35);border-radius:8px;padding:clamp(24px,6vw,36px);max-width:380px;text-align:center;animation:aparece .4s ease}
+.dialogo h2{font-size:1.7rem;margin-bottom:.6rem;color:var(--oro)}
+.dialogo p{color:var(--suave);margin-bottom:1.6rem}
+.dialogo .fila{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.dialogo .no{border-color:var(--suave);color:var(--suave)}
+.dialogo .no:hover{background:var(--suave);color:var(--noche)}
+[hidden]{display:none!important}
+#btnLeer{align-self:flex-start;margin-top:2.5rem}
+.lectura{position:relative;padding-left:30px}
+.hilo{position:absolute;left:0;top:0;width:2px;height:0;background:#e0415f;border-radius:2px;transition:height 1.4s ease}
+.hilo.completo::after{content:"♥";position:absolute;bottom:-16px;left:-9px;color:#e0415f;font-size:20px;line-height:1}
+.parte{margin-bottom:2.4rem;animation:aparece .8s ease;scroll-margin-top:24px}
+.parte p{font-family:var(--serif);font-size:1.15rem;line-height:1.85;margin-bottom:1.1rem}
+.parte strong{color:var(--oro);font-weight:500}
+#btnSeguir{margin-top:.5rem}
+#fin{margin-top:2rem;color:var(--suave);font-family:var(--serif);font-style:italic}
+.musica{position:fixed;right:16px;bottom:16px;z-index:6;width:46px;height:46px;padding:0;border-radius:50%;background:rgba(23,17,43,.75);font-size:20px;line-height:1;display:grid;place-items:center}
+.musica.off{opacity:.6}
+.musica.off::after{content:"";position:absolute;width:28px;height:2px;background:currentColor;transform:rotate(-45deg)}
+</style>
+</head>
+<body class="cerrado">
+<div class="portada" id="portada">
+  <div class="sobre" aria-hidden="true">
+    <div class="cuerpo"></div>
+    <div class="sobre-nombre" id="sobreNombre"></div>
+    <div class="tapa"></div>
+    <div class="sello">♥</div>
+  </div>
+  <button id="btnAbrir">Abrir</button>
+</div>
+
+<div class="confirma" id="confirma" hidden>
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="confTitulo">
+    <h2 id="confTitulo">¿Abrir la carta?</h2>
+    <p>Es solo para ti. Cuando estés lista.</p>
+    <div class="fila">
+      <button id="btnSi">Sí, abrir</button>
+      <button id="btnNo" class="no">Todavía no</button>
+    </div>
+  </div>
+</div>
+
+<audio id="musica" loop preload="auto"></audio>
+<button class="musica" id="btnMusica" aria-label="Pausar música" hidden>♪</button>
+
+<canvas id="estrellas" aria-hidden="true"></canvas>
+<main>
+
+<section class="hero">
+  <h1 id="titulo">Para ti</h1>
+  <p class="sub" id="subtitulo"></p>
+  <div class="contador" id="contador" aria-live="off"></div>
+  <p class="desde" id="desde"></p>
+  <button id="btnLeer">Leer la carta</button>
+</section>
+
+<section id="carta" hidden>
+  <h2 id="cartaTitulo"></h2>
+  <div class="lectura" id="lectura"><span class="hilo" id="hilo"></span></div>
+  <button id="btnSeguir" hidden>Seguir leyendo</button>
+  <p id="fin" hidden>Gracias por leer hasta aquí.</p>
+</section>
+
+<p class="pie" id="pie"></p>
+</main>
+
+<script>
+/* ====== EDITA SOLO ESTA PARTE ====== */
+const CONFIG = {
+  paraQuien: "mi Pekis",                // aparece como "Para mi Pekis"
+  desde:     "2025-11-20T00:00:00",     // el día en que la conociste (AAAA-MM-DD); vacío = sin contador
+  subtitulo: "Una carta que escribí para ti. Léela con calma, de a poco.",
+  tituloCarta: "A mi hilo rojo, al amor de mi vida…",
+  carta: [
+    [
+      "No sé muy bien por dónde comenzar, porque cuando se trata de ti, de nosotros y de todo lo que llevo guardado en el corazón, las palabras parecen quedarse pequeñas.",
+      "Hay tantas cosas que quisiera decirte, tantos recuerdos que vuelven a mi mente y tantos sentimientos que, por más que intente ordenar, siguen encontrando la manera de hacerse presentes."
+    ],
+    [
+      "La vida nos ha puesto muchas dificultades. Nos ha enfrentado a distancias, circunstancias, momentos complicados y situaciones que quizás nunca imaginamos tener que atravesar. Y aunque nuestra historia siempre ha estado marcada por esa distancia que nos ha impedido compartir tantas cosas de la manera tradicional, quiero que sepas algo: eso nunca fue un impedimento para amarte.",
+      "Porque, aunque nunca haya podido tenerte físicamente entre mis brazos, encontré muchas maneras de sentirte cerca. En nuestras conversaciones, en cada palabra, en cada momento compartido a través de una pantalla, en las sonrisas que me provocabas incluso estando lejos y en esa ilusión de saber que, en algún lugar del mundo, estabas tú."
+    ],
+    [
+      "Quizás para algunas personas sea difícil comprender cómo se puede amar tanto a alguien a quien nunca se ha podido abrazar, mirar a los ojos de cerca o tomar de la mano. Pero yo no necesito que nadie lo entienda. Yo sé lo que he sentido por ti. Sé lo importante que has sido en mi vida y sé que la distancia jamás consiguió disminuir lo que mi corazón siente por ti."
+    ],
+    [
+      "A veces siento que el destino nos ha puesto pruebas que no supimos cómo superar, que hubo momentos en los que las cosas pudieron ser diferentes y otros en los que simplemente no encontramos la manera de hacer que todo funcionara.",
+      "Pero, entre todas esas circunstancias, hay algo que nunca ha cambiado dentro de mí: el amor que siento por ti."
+    ],
+    [
+      "Quiero aprovechar estas palabras para pedirte perdón. Perdón por todas aquellas veces en las que pude haberte lastimado, por las cosas que dije y quizás no debí decir, por las que no supe expresar, por mis actitudes, mis equivocaciones y por cada momento en el que, en lugar de hacerte sentir querida, pude haberte provocado tristeza.",
+      "Sé que no soy una persona perfecta. A veces soy medio tonto en muchos sentidos, me cuesta encontrar las palabras, no siempre sé cómo actuar y quizás muchas veces no he sabido estar a la altura de lo que sentía por ti. Pero quiero que tengas algo muy claro: **nunca, ni en mis peores momentos, tuve la intención de hacerte daño.**"
+    ],
+    [
+      "Eso no significa que mis errores no hayan tenido consecuencias, ni que el hecho de no haber querido lastimarte haga que las heridas desaparezcan. Lo reconozco y lo lamento profundamente. Ojalá hubiera sabido hacer algunas cosas de otra manera. Ojalá hubiera tenido la madurez necesaria en determinados momentos para evitarte tristezas que nunca mereciste.",
+      "Si pudiera regresar el tiempo, no cambiaría el haberte conocido, ni un solo instante de lo que vivimos. Cambiaría aquellas cosas que pudieron hacerte daño, aquellas palabras que sobraron y aquellos silencios en los que quizás necesitabas algo más de mí."
+    ],
+    [
+      "Quiero que recuerdes algo que siempre te decía: tú eres mi hilo rojo.",
+      "Y no lo decía simplemente porque fuera una frase bonita o porque sonara romántica. Lo decía porque, de alguna manera, siempre he sentido que nuestra conexión era algo especial. Que entre tantas personas, tantos caminos y tantas casualidades, la vida me había permitido encontrarte a ti.",
+      "Y sigo creyendo en eso."
+    ],
+    [
+      "Creo que, si existen otras vidas, otros universos y otras realidades, en alguna parte de todas ellas debe existir una versión de mí que también está buscando encontrarte. Quizás con otras circunstancias, otras historias y otros caminos, pero con ese mismo sentimiento de reconocer algo especial cuando te tiene delante."
+    ],
+    [
+      "No sé si alguna vez tendremos la oportunidad de transformar todos esos kilómetros que nos han separado en un abrazo que no necesite despedidas, en una mirada que no dependa de una pantalla o en esos pequeños momentos cotidianos que tantas veces imaginé compartir contigo.",
+      "Y si algo me gustaría pedirle al destino, es que algún día nos regale esa oportunidad. Que podamos conocernos también desde la cercanía, sin la distancia de por medio, con el corazón más tranquilo, con más aprendizajes y con la posibilidad de escribir una historia diferente."
+    ],
+    [
+      "No te pido que me esperes, que detengas tu vida ni que sientas lo mismo que yo. No quiero que estas palabras se conviertan en una carga para ti. Solo quiero que sepas que, si algún día nuestros caminos vuelven a encontrarse, mi corazón tendrá muchas cosas bonitas que todavía quisiera compartir contigo.",
+      "Y si ese día llega, ojalá podamos mirarnos y descubrir que aquello que un día nació a la distancia también puede tener la oportunidad de convertirse en algo que podamos vivir de cerca."
+    ],
+    [
+      "Mientras tanto, quiero que seas feliz. Que la vida te regale motivos para sonreír, que nunca te falten abrazos sinceros y que encuentres tranquilidad en cada paso que des. Porque, aunque me duela la distancia y aunque extrañe todo aquello que nunca pudimos vivir juntos, tu felicidad siempre será algo que voy a desear de corazón.",
+      "No sé cuántas vidas existen, cuántos mundos pueden imaginarse ni cuántas oportunidades puede ofrecernos el destino. Pero si hay algo de lo que estoy seguro es de que, en esta vida, tú has sido y sigues siendo el amor más grande que he conocido."
+    ],
+    [
+      "Y sé que siempre te amaré. Quizás con el tiempo cambien muchas cosas, quizás la vida nos lleve por caminos distintos, pero no quiero negar lo que siento ni fingir que alguien puede ocupar el lugar que tú has dejado en mi corazón.",
+      "**No eres una historia que simplemente pasó por mi vida. Eres esa historia que, si el destino me lo permitiera, volvería a elegir escribir una y mil veces.**"
+    ],
+    [
+      "Porque tú eres mi hilo rojo.",
+      "En esta vida, en todas las vidas y en cada realidad en la que exista la posibilidad de encontrarte.",
+      "**Te amo. Hoy, mañana y en cada recuerdo que conserve de nosotros. Y si algún día la vida decide regalarnos otra oportunidad, espero que podamos convertir todos esos kilómetros de distancia en el comienzo de algo hermoso.**"
+    ]
+  ],
+  cancion: "musica.mp3",                // archivo de la canción (súbelo al repositorio con este nombre); vacío = sin música
+  volumen: 0.5,                         // de 0 a 1
+  pie: "Hecho con amor, solo para ti."
+};
+/* ==================================== */
+
+const $ = id => document.getElementById(id);
+document.title = "Para " + CONFIG.paraQuien;
+$("titulo").textContent = "Para " + CONFIG.paraQuien;
+$("subtitulo").textContent = CONFIG.subtitulo;
+$("pie").textContent = CONFIG.pie;
+
+// Carta por partes
+const lectura = $("lectura"), hilo = $("hilo"), btnSeguir = $("btnSeguir"), seccion = $("carta");
+$("cartaTitulo").textContent = CONFIG.tituloCarta;
+let leidas = 0;
+function conNegritas(p, t){
+  t.split("**").forEach((x, i) => {
+    if (!x) return;
+    if (i % 2){ const b = document.createElement("strong"); b.textContent = x; p.appendChild(b); }
+    else p.append(x);
+  });
+}
+function siguiente(x, y){
+  const primera = leidas === 0;
+  if (primera){ seccion.hidden = false; btnSeguir.hidden = false; $("btnLeer").hidden = true; }
+  const parte = document.createElement("div"); parte.className = "parte";
+  CONFIG.carta[leidas].forEach(t => { const p = document.createElement("p"); conNegritas(p, t); parte.appendChild(p); });
+  lectura.appendChild(parte);
+  leidas++;
+  hilo.style.height = lectura.offsetHeight + "px";
+  (primera ? seccion : parte).scrollIntoView({behavior: "smooth", block: "start"});
+  corazones(x, y, 3);
+  if (leidas === CONFIG.carta.length){ btnSeguir.hidden = true; $("fin").hidden = false; hilo.classList.add("completo"); }
+  else if (leidas === CONFIG.carta.length - 1) btnSeguir.textContent = "Leer el final";
+}
+btnSeguir.addEventListener("click", e => siguiente(e.clientX, e.clientY));
+$("btnLeer").addEventListener("click", e => siguiente(e.clientX, e.clientY));
+
+// Contador de tiempo juntos
+const inicio = new Date(CONFIG.desde);
+if (!CONFIG.desde){ $("contador").hidden = true; $("desde").hidden = true; }
+if (CONFIG.desde) $("desde").textContent = "Desde el " + inicio.toLocaleDateString("es", {day:"numeric", month:"long", year:"numeric"});
+const cont = $("contador");
+const unidades = ["días","horas","minutos","segundos"];
+unidades.forEach(u => { cont.insertAdjacentHTML("beforeend", `<div><b id="u-${u}">0</b><span>${u}</span></div>`); });
+function tick(){
+  let t = Math.max(0, Math.floor((Date.now() - inicio.getTime()) / 1000));
+  const d = Math.floor(t / 86400); t %= 86400;
+  const h = Math.floor(t / 3600); t %= 3600;
+  const mi = Math.floor(t / 60), sg = t % 60;
+  [d, h, mi, sg].forEach((v, i) => { $("u-" + unidades[i]).textContent = v; });
+}
+tick(); setInterval(tick, 1000);
+
+// Corazones al tocar botones
+function corazones(x, y, n){
+  for (let i = 0; i < n; i++){
+    const c = document.createElement("span");
+    c.className = "corazon"; c.textContent = "♥";
+    c.style.left = (x + (Math.random()*60 - 30)) + "px";
+    c.style.top = (y + (Math.random()*20 - 10)) + "px";
+    c.style.fontSize = (14 + Math.random()*16) + "px";
+    c.style.animationDelay = (i*80) + "ms";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2200);
+  }
+}
+
+// Música de fondo (arranca al confirmar "Sí, abrir", porque los navegadores no permiten sonido automático)
+const audio = $("musica"), btnM = $("btnMusica");
+function iniciarMusica(){
+  if (!CONFIG.cancion) return;
+  audio.src = CONFIG.cancion;
+  audio.volume = CONFIG.volumen;
+  audio.play().then(() => { btnM.hidden = false; }).catch(() => { btnM.hidden = true; });
+}
+audio.addEventListener("error", () => { btnM.hidden = true; });
+btnM.addEventListener("click", () => {
+  const suena = audio.paused;
+  if (suena) audio.play(); else audio.pause();
+  btnM.classList.toggle("off", !suena);
+  btnM.setAttribute("aria-label", suena ? "Pausar música" : "Activar música");
+});
+
+// Portada: sobre -> confirmación -> carta
+const portada = $("portada"), conf = $("confirma");
+$("sobreNombre").textContent = "Para " + CONFIG.paraQuien;
+$("btnAbrir").addEventListener("click", () => { conf.hidden = false; $("btnSi").focus(); });
+function cancelar(){ conf.hidden = true; $("btnAbrir").focus(); }
+$("btnNo").addEventListener("click", cancelar);
+addEventListener("keydown", e => { if (e.key === "Escape" && !conf.hidden) cancelar(); });
+$("btnSi").addEventListener("click", e => {
+  conf.hidden = true;
+  iniciarMusica();
+  portada.classList.add("abierto");
+  corazones(innerWidth/2, innerHeight/2, 10);
+  setTimeout(() => {
+    portada.classList.add("fuera");
+    document.body.classList.remove("cerrado");
+    scrollTo(0, 0);
+  }, 1300);
+});
+
+// Cielo de estrellas
+const cv = $("estrellas"), cx = cv.getContext("2d");
+let estrellas = [];
+function ajustar(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  estrellas = Array.from({length: Math.round(innerWidth*innerHeight/9000)}, () => ({
+    x: Math.random()*cv.width, y: Math.random()*cv.height,
+    r: Math.random()*1.3 + .3, f: Math.random()*6.28
+  }));
+}
+function pintar(t){
+  cx.clearRect(0,0,cv.width,cv.height);
+  estrellas.forEach(s => {
+    cx.globalAlpha = .35 + .35*Math.sin(t/1400 + s.f);
+    cx.fillStyle = "#f6dc93";
+    cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+  });
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) requestAnimationFrame(pintar);
+}
+addEventListener("resize", ajustar);
+ajustar(); requestAnimationFrame(pintar);
+</script>
+</body>
+</html>
