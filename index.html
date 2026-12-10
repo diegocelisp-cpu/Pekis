@@ -70,10 +70,18 @@ main{animation:entra 1.2s ease}
 .parte p{font-family:var(--serif);font-size:1.15rem;line-height:1.85;margin-bottom:1.1rem}
 .parte strong{color:var(--oro);font-weight:500}
 #btnSeguir{margin-top:.5rem}
-#fin{margin-top:2rem;color:var(--suave);font-family:var(--serif);font-style:italic}
+#fin{height:40px}
+#regalo,#regalo2{margin:2rem 0 0;animation:aparece 1.4s ease}
+#regalo img,#regalo2 img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid rgba(246,220,147,.35);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .musica{position:fixed;right:16px;bottom:16px;z-index:6;width:46px;height:46px;padding:0;border-radius:50%;background:rgba(23,17,43,.75);font-size:20px;line-height:1;display:grid;place-items:center}
 .musica.off{opacity:.6}
 .musica.off::after{content:"";position:absolute;width:28px;height:2px;background:currentColor;transform:rotate(-45deg)}
+#mensaje{margin-top:3rem;text-align:center}
+#mensaje p{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.4rem,5vw,1.9rem);color:var(--oro);margin-bottom:1.6rem}
+.centro{text-align:center;margin-top:2.2rem}
+.aparece{animation:aparece 1s ease}
+#lectura2{margin-top:4rem}
+.parte .firma{text-align:right;font-style:italic;color:var(--oro)}
 </style>
 </head>
 <body class="cerrado">
@@ -98,6 +106,14 @@ main{animation:entra 1.2s ease}
   </div>
 </div>
 
+<div class="confirma" id="regaloDlg" hidden>
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="regaloTitulo">
+    <h2 id="regaloTitulo">Gracias por leer hasta aquí</h2>
+    <p>Has desbloqueado tu regalo.</p>
+    <div class="fila"><button id="btnAceptar">Aceptar</button></div>
+  </div>
+</div>
+
 <audio id="musica" loop preload="auto"></audio>
 <button class="musica" id="btnMusica" aria-label="Pausar música" hidden>♪</button>
 
@@ -116,7 +132,15 @@ main{animation:entra 1.2s ease}
   <h2 id="cartaTitulo"></h2>
   <div class="lectura" id="lectura"><span class="hilo" id="hilo"></span></div>
   <button id="btnSeguir" hidden>Seguir leyendo</button>
-  <p id="fin" hidden>Gracias por leer hasta aquí.</p>
+  <div id="fin"></div>
+  <figure id="regalo" hidden><img src="regalo.jpg" alt="Dos Tesla Roadster, una rosa y una morada, frente a un atardecer sobre la ciudad"></figure>
+<div id="mensaje" hidden>
+    <p>Ese es el regalo que en un futuro te podré dar.</p>
+    <button id="btnVerdadero">Presiona aquí para ver tu verdadero regalo</button>
+  </div>
+  <figure id="regalo2" hidden><img src="regalo2.jpg" alt="Cupón de regalo navideño de PUBG Mobile, válido por un traje o arma a gusto"></figure>
+  <div class="centro" id="continuar" hidden><button id="btnContinuar">Continuar</button></div>
+  <div class="lectura" id="lectura2" hidden><span class="hilo" id="hilo2"></span></div>
 </section>
 
 <p class="pie" id="pie"></p>
@@ -183,6 +207,13 @@ const CONFIG = {
       "**Te amo. Hoy, mañana y en cada recuerdo que conserve de nosotros. Y si algún día la vida decide regalarnos otra oportunidad, espero que podamos convertir todos esos kilómetros de distancia en el comienzo de algo hermoso.**"
     ]
   ],
+  cartaFinal: [
+    "Y aunque quizás de ahora en adelante nuestras conversaciones sean diferentes, aunque ya no compartamos tantas cosas como antes y poco a poco nuestros caminos tomen otras direcciones, quiero que sepas que eso no cambiará lo que siento por ti.",
+    "No sé qué lugar ocuparé en tu vida de ahora en adelante, pero tú siempre tendrás un lugar muy especial en la mía. Porque hay sentimientos que no desaparecen simplemente porque las circunstancias cambien.",
+    "Te amo, y sé que te seguiré amando. No importa cuánto tiempo pase, cuánta distancia exista ni cuántas vueltas dé la vida. Siempre serás mi hilo rojo, esa persona que volvería a elegir en esta y en todas las vidas que pudieran existir.",
+    "Cuídate mucho, mi Pekis, mi princesa, mi bebé, mi amorcito. Y nunca olvides que, en algún rincón de este mundo, hay un corazón que siempre tendrá un lugar para ti.",
+    "Con todo mi amor, hoy y siempre. ❤️"
+  ],
   cancion: "musica.mp3",                // archivo de la canción (súbelo al repositorio con este nombre); vacío = sin música
   volumen: 0.5,                         // de 0 a 1
   pie: "Hecho con amor, solo para ti."
@@ -216,11 +247,56 @@ function siguiente(x, y){
   hilo.style.height = lectura.offsetHeight + "px";
   (primera ? seccion : parte).scrollIntoView({behavior: "smooth", block: "start"});
   corazones(x, y, 3);
-  if (leidas === CONFIG.carta.length){ btnSeguir.hidden = true; $("fin").hidden = false; hilo.classList.add("completo"); }
+  if (leidas === CONFIG.carta.length){ btnSeguir.hidden = true; esperarRegalo(); hilo.classList.add("completo"); }
   else if (leidas === CONFIG.carta.length - 1) btnSeguir.textContent = "Leer el final";
 }
 btnSeguir.addEventListener("click", e => siguiente(e.clientX, e.clientY));
 $("btnLeer").addEventListener("click", e => siguiente(e.clientX, e.clientY));
+
+// Regalo final
+function esperarRegalo(){
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    setTimeout(() => { $("regaloDlg").hidden = false; $("btnAceptar").focus(); }, 3000);
+  }, {threshold: 1});
+  io.observe($("fin"));
+}
+$("btnAceptar").addEventListener("click", e => {
+  $("regaloDlg").hidden = true;
+  $("regalo").hidden = false;
+  setTimeout(() => {
+    const m = $("mensaje"); m.hidden = false; m.classList.add("aparece");
+    m.scrollIntoView({behavior: "smooth", block: "center"});
+  }, 10000);
+  corazones(innerWidth/2, innerHeight/2, 12);
+  setTimeout(() => $("regalo").scrollIntoView({behavior: "smooth", block: "center"}), 150);
+});
+
+// Segundo regalo y final
+$("btnVerdadero").addEventListener("click", e => {
+  e.target.hidden = true;
+  $("regalo2").hidden = false;
+  corazones(innerWidth/2, innerHeight/2, 14);
+  setTimeout(() => $("regalo2").scrollIntoView({behavior: "smooth", block: "center"}), 150);
+  setTimeout(() => { const c = $("continuar"); c.hidden = false; c.classList.add("aparece"); }, 3000);
+});
+$("btnContinuar").addEventListener("click", () => {
+  $("continuar").hidden = true;
+  const l2 = $("lectura2"), parte = document.createElement("div");
+  parte.className = "parte";
+  CONFIG.cartaFinal.forEach((t, i) => {
+    const p = document.createElement("p");
+    p.textContent = t;
+    if (i === CONFIG.cartaFinal.length - 1) p.className = "firma";
+    parte.appendChild(p);
+  });
+  l2.hidden = false;
+  l2.appendChild(parte);
+  $("hilo2").style.height = l2.offsetHeight + "px";
+  $("hilo2").classList.add("completo");
+  parte.scrollIntoView({behavior: "smooth", block: "start"});
+});
 
 // Contador de tiempo juntos
 const inicio = new Date(CONFIG.desde);
