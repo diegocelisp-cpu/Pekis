@@ -70,7 +70,6 @@ main{animation:entra 1.2s ease}
 .parte p{font-family:var(--serif);font-size:1.15rem;line-height:1.85;margin-bottom:1.1rem}
 .parte strong{color:var(--oro);font-weight:500}
 #btnSeguir{margin-top:.5rem}
-#fin{height:40px}
 #regalo,#regalo2{margin:2rem 0 0;animation:aparece 1.4s ease}
 #regalo img,#regalo2 img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid rgba(246,220,147,.35);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .musica{position:fixed;right:16px;bottom:16px;z-index:6;width:46px;height:46px;padding:0;border-radius:50%;background:rgba(23,17,43,.75);font-size:20px;line-height:1;display:grid;place-items:center}
@@ -82,6 +81,10 @@ main{animation:entra 1.2s ease}
 .aparece{animation:aparece 1s ease}
 #lectura2{margin-top:4rem}
 .parte .firma{text-align:right;font-style:italic;color:var(--oro)}
+#regalo2{position:relative;margin-top:3.2rem}
+#regalo2 img{border-color:var(--oro);box-shadow:0 0 34px rgba(246,220,147,.35),0 18px 50px rgba(0,0,0,.5)}
+.insignia{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);z-index:1;background:var(--oro);color:#3b1f3a;font-weight:600;font-size:1rem;letter-spacing:.04em;padding:.5rem 1.3rem;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.cierre{text-align:center;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.35;color:var(--rosa);padding:8vh 0 14vh}
 </style>
 </head>
 <body class="cerrado">
@@ -132,18 +135,18 @@ main{animation:entra 1.2s ease}
   <h2 id="cartaTitulo"></h2>
   <div class="lectura" id="lectura"><span class="hilo" id="hilo"></span></div>
   <button id="btnSeguir" hidden>Seguir leyendo</button>
-  <div id="fin"></div>
+  <div class="centro" id="fin" hidden><button id="btnIrRegalo">Ir a tu regalo</button></div>
   <figure id="regalo" hidden><img src="regalo.jpg" alt="Dos Tesla Roadster, una rosa y una morada, frente a un atardecer sobre la ciudad"></figure>
 <div id="mensaje" hidden>
     <p>Ese es el regalo que en un futuro te podré dar.</p>
     <button id="btnVerdadero">Presiona aquí para ver tu verdadero regalo</button>
   </div>
-  <figure id="regalo2" hidden><img src="regalo2.jpg" alt="Cupón de regalo navideño de PUBG Mobile, válido por un traje o arma a gusto"></figure>
+  <figure id="regalo2" hidden><figcaption class="insignia">Tu regalo de ahora</figcaption><img src="regalo2.jpg" alt="Cupón de regalo navideño de PUBG Mobile, válido por un traje o arma a gusto"></figure>
   <div class="centro" id="continuar" hidden><button id="btnContinuar">Continuar</button></div>
   <div class="lectura" id="lectura2" hidden><span class="hilo" id="hilo2"></span></div>
+  <p class="cierre" id="cierre" hidden></p>
 </section>
 
-<p class="pie" id="pie"></p>
 </main>
 
 <script>
@@ -216,7 +219,7 @@ const CONFIG = {
   ],
   cancion: "musica.mp3",                // archivo de la canción (súbelo al repositorio con este nombre); vacío = sin música
   volumen: 0.5,                         // de 0 a 1
-  pie: "Hecho con amor, solo para ti."
+  cierre: "Muchas gracias por existir y por haberte cruzado en mi camino, te amaré por siempre.",
 };
 /* ==================================== */
 
@@ -224,7 +227,6 @@ const $ = id => document.getElementById(id);
 document.title = "Para " + CONFIG.paraQuien;
 $("titulo").textContent = "Para " + CONFIG.paraQuien;
 $("subtitulo").textContent = CONFIG.subtitulo;
-$("pie").textContent = CONFIG.pie;
 
 // Carta por partes
 const lectura = $("lectura"), hilo = $("hilo"), btnSeguir = $("btnSeguir"), seccion = $("carta");
@@ -255,13 +257,13 @@ $("btnLeer").addEventListener("click", e => siguiente(e.clientX, e.clientY));
 
 // Regalo final
 function esperarRegalo(){
-  const io = new IntersectionObserver(es => {
-    if (!es[0].isIntersecting) return;
-    io.disconnect();
-    setTimeout(() => { $("regaloDlg").hidden = false; $("btnAceptar").focus(); }, 3000);
-  }, {threshold: 1});
-  io.observe($("fin"));
+  const f = $("fin"); f.hidden = false; f.classList.add("aparece");
 }
+$("btnIrRegalo").addEventListener("click", () => {
+  $("fin").hidden = true;
+  $("regaloDlg").hidden = false;
+  $("btnAceptar").focus();
+});
 $("btnAceptar").addEventListener("click", e => {
   $("regaloDlg").hidden = true;
   $("regalo").hidden = false;
@@ -296,6 +298,18 @@ $("btnContinuar").addEventListener("click", () => {
   $("hilo2").style.height = l2.offsetHeight + "px";
   $("hilo2").classList.add("completo");
   parte.scrollIntoView({behavior: "smooth", block: "start"});
+  // Cuando llegue al final del texto, aparece el cierre
+  const cierre = $("cierre");
+  cierre.textContent = CONFIG.cierre;
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    setTimeout(() => {
+      cierre.hidden = false; cierre.classList.add("aparece");
+      cierre.scrollIntoView({behavior: "smooth", block: "center"});
+    }, 2500);
+  }, {threshold: 1});
+  io.observe(parte.lastElementChild);
 });
 
 // Contador de tiempo juntos
