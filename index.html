@@ -84,7 +84,16 @@ main{animation:entra 1.2s ease}
 #regalo2{position:relative;margin-top:3.2rem}
 #regalo2 img{border-color:var(--oro);box-shadow:0 0 34px rgba(246,220,147,.35),0 18px 50px rgba(0,0,0,.5)}
 .insignia{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);z-index:1;background:var(--oro);color:#3b1f3a;font-weight:600;font-size:1rem;letter-spacing:.04em;padding:.5rem 1.3rem;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.cierre{text-align:center;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.35;color:var(--rosa);padding:8vh 0 14vh}
+.cierre{text-align:center;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.35;color:var(--rosa);padding:8vh 0 5vh}
+.dialogo .icono{font-size:2.4rem;line-height:1;margin-bottom:.6rem}
+.finalPantalla{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:rgba(23,17,43,.97);animation:aparece 1.6s ease}
+#mensajeFinal{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(2rem,8vw,4rem);line-height:1.3;color:var(--rosa);max-width:18em}
+.volver{margin-top:3rem;border:none;color:var(--suave);font-size:.9rem;padding:.4rem .8rem}
+.volver:hover{background:transparent;color:var(--texto)}
+#vozBloque{text-align:center;margin-top:1rem}
+.vozTexto{font-family:var(--serif);font-style:italic;font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.5;margin-bottom:1.6rem}
+#vozAqui{font-family:var(--serif);font-style:italic;color:var(--oro);font-size:1.4rem;margin:1.6rem 0 .8rem}
+#voz{width:100%;max-width:420px;color-scheme:dark}
 </style>
 </head>
 <body class="cerrado">
@@ -106,6 +115,28 @@ main{animation:entra 1.2s ease}
       <button id="btnSi">Sí, abrir</button>
       <button id="btnNo" class="no">Todavía no</button>
     </div>
+  </div>
+</div>
+
+<div class="finalPantalla" id="finalPantalla" hidden>
+  <p id="mensajeFinal"></p>
+  <button class="volver" id="btnVolver">Volver</button>
+</div>
+
+<div class="confirma" id="vozDlg" hidden>
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="vozTitulo">
+    <h2 id="vozTitulo"></h2>
+    <p id="vozTxt"></p>
+    <div class="fila"><button id="btnVozSi"></button><button id="btnVozNo" class="no"></button></div>
+  </div>
+</div>
+
+<div class="confirma" id="audDlg" hidden>
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="audTitulo">
+    <div class="icono" aria-hidden="true">🎧</div>
+    <h2 id="audTitulo">Una recomendación</h2>
+    <p>Para una mejor experiencia, te recomiendo seguir con audífonos.</p>
+    <div class="fila"><button id="btnEntendido">Entendido</button></div>
   </div>
 </div>
 
@@ -145,6 +176,13 @@ main{animation:entra 1.2s ease}
   <div class="centro" id="continuar" hidden><button id="btnContinuar">Continuar</button></div>
   <div class="lectura" id="lectura2" hidden><span class="hilo" id="hilo2"></span></div>
   <p class="cierre" id="cierre" hidden></p>
+  <div id="vozBloque" hidden>
+    <p class="vozTexto" id="vozTexto"></p>
+    <button id="btnVoz">Escuchar mi voz</button>
+    <p id="vozAqui" hidden>Entonces aquí lo tienes.</p>
+    <audio id="voz" controls preload="metadata" hidden></audio>
+    <div class="centro" id="termine" hidden><button id="btnTermine">Terminé de escuchar</button></div>
+  </div>
 </section>
 
 </main>
@@ -219,6 +257,16 @@ const CONFIG = {
   ],
   cancion: "musica.mp3",                // archivo de la canción (súbelo al repositorio con este nombre); vacío = sin música
   volumen: 0.5,                         // de 0 a 1
+  voz: "voz.mp3",                       // tu audio (súbelo al repositorio con este nombre)
+  vozIntro: "Sé que fue demasiado texto, así que ahora puedes escuchar algo de mi voz, si así lo quieres.",
+  confirmaciones: [
+    {t: "¿Quieres escuchar lo que quiero decir?", p: "Es solo un ratito, lo prometo.", si: "Sí, quiero", no: "Todavía no"},
+    {t: "¿Segura, segura?", p: "Mira que después no hay vuelta atrás. 😅", si: "Sí, segura", no: "Todavía no"},
+    {t: "¿Segurísima? ¿Pero segura, segura, segura?", p: "Te aviso que mi voz grabada suena rarísima. 🙈", si: "Segurísima", no: "Todavía no"},
+    {t: "Última oportunidad para arrepentirte…", p: "Hay riesgo de sonrisa involuntaria. 😊", si: "Acepto el riesgo", no: "Todavía no"},
+    {t: "Okey, okey. Ahora sí, la última.", p: "¿Prometes no reírte de mi voz?", si: "Lo prometo", no: "Todavía no"}
+  ],
+  mensajeFinal: "Cada vez que quieras recordar esto, sabes dónde encontrarme. Te amo mucho mi Pekis.",
   cierre: "Muchas gracias por existir y por haberte cruzado en mi camino, te amaré por siempre.",
 };
 /* ==================================== */
@@ -307,10 +355,48 @@ $("btnContinuar").addEventListener("click", () => {
     setTimeout(() => {
       cierre.hidden = false; cierre.classList.add("aparece");
       cierre.scrollIntoView({behavior: "smooth", block: "center"});
+      setTimeout(() => {
+        const vb = $("vozBloque"); vb.hidden = false; vb.classList.add("aparece");
+        vb.scrollIntoView({behavior: "smooth", block: "center"});
+        setTimeout(() => { if ($("voz").hidden && $("vozDlg").hidden){ paso = 0; mostrarVozDlg(); } }, 4500);
+      }, 6000);
     }, 2500);
   }, {threshold: 1});
   io.observe(parte.lastElementChild);
 });
+
+// Mi voz: 5 confirmaciones y reproductor
+const voz = $("voz");
+voz.src = CONFIG.voz;
+$("vozTexto").textContent = CONFIG.vozIntro;
+$("mensajeFinal").textContent = CONFIG.mensajeFinal;
+let paso = 0, musicaPorVoz = false;
+function mostrarVozDlg(){
+  const c = CONFIG.confirmaciones[paso];
+  $("vozTitulo").textContent = c.t; $("vozTxt").textContent = c.p;
+  $("btnVozSi").textContent = c.si; $("btnVozNo").textContent = c.no;
+  $("vozDlg").hidden = false; $("btnVozSi").focus();
+}
+$("btnVoz").addEventListener("click", () => { paso = 0; mostrarVozDlg(); });
+$("btnVozNo").addEventListener("click", () => { $("vozDlg").hidden = true; paso = 0; $("btnVoz").focus(); });
+$("btnVozSi").addEventListener("click", () => {
+  paso++;
+  if (paso < CONFIG.confirmaciones.length){ mostrarVozDlg(); return; }
+  $("vozDlg").hidden = true; $("btnVoz").hidden = true;
+  const a = $("vozAqui"); a.hidden = false; a.classList.add("aparece");
+  voz.hidden = false; voz.classList.add("aparece");
+  const t = $("termine"); t.hidden = false; t.classList.add("aparece");
+  voz.scrollIntoView({behavior: "smooth", block: "center"});
+});
+// La música de fondo se pausa mientras suena tu voz y vuelve después
+voz.addEventListener("play", () => { if (!audio.paused){ audio.pause(); musicaPorVoz = true; } });
+voz.addEventListener("pause", () => { if (musicaPorVoz){ musicaPorVoz = false; audio.play().catch(() => {}); } });
+$("btnTermine").addEventListener("click", e => {
+  voz.pause();
+  $("finalPantalla").hidden = false;
+  corazones(innerWidth/2, innerHeight/2, 14);
+});
+$("btnVolver").addEventListener("click", () => { $("finalPantalla").hidden = true; });
 
 // Contador de tiempo juntos
 const inicio = new Date(CONFIG.desde);
@@ -365,9 +451,14 @@ $("btnAbrir").addEventListener("click", () => { conf.hidden = false; $("btnSi").
 function cancelar(){ conf.hidden = true; $("btnAbrir").focus(); }
 $("btnNo").addEventListener("click", cancelar);
 addEventListener("keydown", e => { if (e.key === "Escape" && !conf.hidden) cancelar(); });
-$("btnSi").addEventListener("click", e => {
+$("btnSi").addEventListener("click", () => {
   conf.hidden = true;
   iniciarMusica();
+  $("audDlg").hidden = false;
+  $("btnEntendido").focus();
+});
+$("btnEntendido").addEventListener("click", () => {
+  $("audDlg").hidden = true;
   portada.classList.add("abierto");
   corazones(innerWidth/2, innerHeight/2, 10);
   setTimeout(() => {
