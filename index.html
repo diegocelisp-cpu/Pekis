@@ -94,6 +94,15 @@ main{animation:entra 1.2s ease}
 .vozTexto{font-family:var(--serif);font-style:italic;font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.5;margin-bottom:1.6rem}
 #vozAqui{font-family:var(--serif);font-style:italic;color:var(--oro);font-size:1.4rem;margin:1.6rem 0 .8rem}
 #voz{width:100%;max-width:420px;color-scheme:dark}
+.player{display:flex;align-items:center;gap:14px;max-width:460px;margin:1rem auto 0;padding:10px 18px 10px 10px;border:1px solid rgba(244,163,184,.4);border-radius:999px;background:rgba(244,163,184,.08)}
+.pbtn{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.pbar{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+.pbar:focus-visible{outline:3px solid var(--oro);outline-offset:2px;border-radius:8px}
+.pbar::before,.pfill{content:"";position:absolute;left:0;top:50%;height:8px;border-radius:8px;transform:translateY(-50%)}
+.pbar::before{right:0;background:rgba(244,163,184,.25)}
+.pfill{width:0;background:linear-gradient(90deg,#f9c3d1,#ef7d9f)}
+.pheart{position:absolute;top:50%;left:0;transform:translate(-50%,-54%);color:#ff6f91;font-size:24px;line-height:1;text-shadow:0 0 10px rgba(255,111,145,.7);pointer-events:none}
+.ptime{flex:none;font-size:.8rem;color:var(--suave);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body class="cerrado">
@@ -180,7 +189,14 @@ main{animation:entra 1.2s ease}
     <p class="vozTexto" id="vozTexto"></p>
     <button id="btnVoz">Escuchar mi voz</button>
     <p id="vozAqui" hidden>Entonces aquí lo tienes.</p>
-    <audio id="voz" controls preload="metadata" hidden></audio>
+    <audio id="voz" preload="metadata"></audio>
+    <div class="player" id="player" hidden>
+      <button class="pbtn" id="pPlay" aria-label="Reproducir"></button>
+      <div class="pbar" id="pBar" role="slider" tabindex="0" aria-label="Progreso del audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="pfill" id="pFill"></div><span class="pheart" id="pHeart">♥</span>
+      </div>
+      <span class="ptime" id="pTime">0:00 / 0:00</span>
+    </div>
     <div class="centro" id="termine" hidden><button id="btnTermine">Terminé de escuchar</button></div>
   </div>
 </section>
@@ -358,7 +374,6 @@ $("btnContinuar").addEventListener("click", () => {
       setTimeout(() => {
         const vb = $("vozBloque"); vb.hidden = false; vb.classList.add("aparece");
         vb.scrollIntoView({behavior: "smooth", block: "center"});
-        setTimeout(() => { if ($("voz").hidden && $("vozDlg").hidden){ paso = 0; mostrarVozDlg(); } }, 4500);
       }, 6000);
     }, 2500);
   }, {threshold: 1});
@@ -384,9 +399,9 @@ $("btnVozSi").addEventListener("click", () => {
   if (paso < CONFIG.confirmaciones.length){ mostrarVozDlg(); return; }
   $("vozDlg").hidden = true; $("btnVoz").hidden = true;
   const a = $("vozAqui"); a.hidden = false; a.classList.add("aparece");
-  voz.hidden = false; voz.classList.add("aparece");
+  const pl = $("player"); pl.hidden = false; pl.classList.add("aparece");
   const t = $("termine"); t.hidden = false; t.classList.add("aparece");
-  voz.scrollIntoView({behavior: "smooth", block: "center"});
+  $("player").scrollIntoView({behavior: "smooth", block: "center"});
 });
 // La música de fondo se pausa mientras suena tu voz y vuelve después
 voz.addEventListener("play", () => { if (!audio.paused){ audio.pause(); musicaPorVoz = true; } });
@@ -397,6 +412,41 @@ $("btnTermine").addEventListener("click", e => {
   corazones(innerWidth/2, innerHeight/2, 14);
 });
 $("btnVolver").addEventListener("click", () => { $("finalPantalla").hidden = true; });
+
+// Reproductor rosado con corazones
+const pPlay = $("pPlay"), pBar = $("pBar"), pFill = $("pFill"), pHeart = $("pHeart"), pTime = $("pTime");
+const ICO_PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const ICO_PAUSA = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+pPlay.innerHTML = ICO_PLAY;
+const mmss = t => { t = Math.floor(t || 0); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+function actualizarPlayer(){
+  const d = voz.duration || 0, r = d ? voz.currentTime / d : 0;
+  pFill.style.width = (r * 100) + "%"; pHeart.style.left = (r * 100) + "%";
+  pTime.textContent = mmss(voz.currentTime) + " / " + mmss(d);
+  pBar.setAttribute("aria-valuenow", Math.round(r * 100));
+}
+["timeupdate", "loadedmetadata", "durationchange"].forEach(ev => voz.addEventListener(ev, actualizarPlayer));
+pPlay.addEventListener("click", () => { if (voz.paused) voz.play(); else voz.pause(); });
+let latidos = null;
+voz.addEventListener("play", () => {
+  pPlay.innerHTML = ICO_PAUSA; pPlay.setAttribute("aria-label", "Pausar");
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  latidos = setInterval(() => { const r = pBar.getBoundingClientRect(); corazones(r.left + r.width * Math.random(), r.top, 1); }, 700);
+});
+voz.addEventListener("pause", () => {
+  pPlay.innerHTML = ICO_PLAY; pPlay.setAttribute("aria-label", "Reproducir");
+  clearInterval(latidos);
+});
+function buscar(e){
+  const r = pBar.getBoundingClientRect();
+  if (voz.duration) voz.currentTime = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * voz.duration;
+}
+pBar.addEventListener("pointerdown", e => { pBar.setPointerCapture(e.pointerId); buscar(e); pBar.onpointermove = buscar; });
+pBar.addEventListener("pointerup", () => { pBar.onpointermove = null; });
+pBar.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") voz.currentTime = Math.min(voz.duration || 0, voz.currentTime + 5);
+  if (e.key === "ArrowLeft") voz.currentTime = Math.max(0, voz.currentTime - 5);
+});
 
 // Contador de tiempo juntos
 const inicio = new Date(CONFIG.desde);
