@@ -104,6 +104,10 @@ main{animation:entra 1.2s ease}
 .pheart{position:absolute;top:50%;left:0;transform:translate(-50%,-54%);color:#ff6f91;font-size:24px;line-height:1;text-shadow:0 0 10px rgba(255,111,145,.7);pointer-events:none}
 .ptime{flex:none;font-size:.8rem;color:var(--suave);font-variant-numeric:tabular-nums}
 #btnVerdadero{max-width:100%;border-radius:22px;line-height:1.4;padding:.8rem 1.4rem}
+#fin{scroll-margin-top:24px}
+#fotoLaura{margin:0 0 1.6rem}
+#fotoLaura img{display:block;max-width:min(100%,380px);max-height:55vh;width:auto;height:auto;margin:0 auto;border-radius:10px;border:1px solid rgba(244,163,184,.55);box-shadow:0 0 34px rgba(244,163,184,.28),0 18px 50px rgba(0,0,0,.5)}
+.fotoTexto{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.4;color:var(--rosa);max-width:22em;margin:0 auto 1.8rem}
 </style>
 </head>
 <body class="cerrado">
@@ -176,7 +180,11 @@ main{animation:entra 1.2s ease}
   <h2 id="cartaTitulo"></h2>
   <div class="lectura" id="lectura"><span class="hilo" id="hilo"></span></div>
   <button id="btnSeguir" hidden>Seguir leyendo</button>
-  <div class="centro" id="fin" hidden><button id="btnIrRegalo">Ir a tu regalo</button></div>
+  <div class="centro" id="fin" hidden>
+    <figure id="fotoLaura"><img src="foto.jpg" alt="Laura" onerror="this.parentNode.hidden=true"></figure>
+    <p class="fotoTexto" id="fotoTexto"></p>
+    <button id="btnIrRegalo">Continuar al regalo</button>
+  </div>
   <figure id="regalo" hidden><img src="regalo.jpg" alt="Dos Tesla Roadster, una rosa y una morada, frente a un atardecer sobre la ciudad"></figure>
 <div class="centro" id="bromita" hidden><button id="btnVerdadero">Era una bromita, presiona aquí para ver tu verdadero regalo</button></div>
   <div id="mensaje" hidden>
@@ -276,6 +284,7 @@ const CONFIG = {
   ],
   cancion: "musica.mp3",                // archivo de la canción (súbelo al repositorio con este nombre); vacío = sin música
   volumen: 0.5,                         // de 0 a 1
+  fotoTexto: "Desde que te conocí, siempre has sido y siempre serás tú, Laura.",
   textoDesde: "Han pasado todos estos días desde que nos encontramos un 20 de noviembre del año 2025, y desde el primer momento supe que había algo especial contigo. Espero que a través de esta carta puedas salir de cualquier duda que tengas con respecto a lo que siento por ti.",
   voz: "voz.mp3",                       // tu audio (súbelo al repositorio con este nombre)
   vozIntro: "Sé que fue demasiado texto, así que ahora puedes escuchar algo de mi voz, si así lo quieres.",
@@ -317,7 +326,7 @@ function siguiente(x, y){
   hilo.style.height = lectura.offsetHeight + "px";
   (primera ? seccion : parte).scrollIntoView({behavior: "smooth", block: "start"});
   corazones(x, y, 3);
-  if (leidas === CONFIG.carta.length){ btnSeguir.hidden = true; esperarRegalo(); hilo.classList.add("completo"); }
+  if (leidas === CONFIG.carta.length){ btnSeguir.hidden = true; esperarRegalo(parte); hilo.classList.add("completo"); }
   else if (leidas === CONFIG.carta.length - 1) btnSeguir.textContent = "Leer el final";
 }
 btnSeguir.addEventListener("click", e => siguiente(e.clientX, e.clientY));
@@ -331,8 +340,18 @@ function mostrarMensaje(desplazar){
   m.hidden = false; m.classList.add("aparece");
   if (desplazar) m.scrollIntoView({behavior: "smooth", block: "center"});
 }
-function esperarRegalo(){
-  const f = $("fin"); f.hidden = false; f.classList.add("aparece");
+$("fotoTexto").textContent = CONFIG.fotoTexto;
+function esperarRegalo(parte){
+  // Cuando llegue al final de la carta, aparece la foto con el mensaje
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    setTimeout(() => {
+      const f = $("fin"); f.hidden = false; f.classList.add("aparece");
+      f.scrollIntoView({behavior: "smooth", block: "start"});
+    }, 2500);
+  }, {threshold: 1});
+  io.observe(parte.lastElementChild);
 }
 $("btnIrRegalo").addEventListener("click", () => {
   $("fin").hidden = true;
