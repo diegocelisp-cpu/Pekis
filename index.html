@@ -87,7 +87,7 @@ main{animation:entra 1.2s ease}
 .cierre{text-align:center;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.35;color:var(--rosa);padding:8vh 0 5vh}
 .dialogo .icono{font-size:2.4rem;line-height:1;margin-bottom:.6rem}
 .finalPantalla{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:rgba(23,17,43,.97);animation:aparece 1.6s ease}
-#mensajeFinal{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(2rem,8vw,4rem);line-height:1.3;color:var(--rosa);max-width:18em}
+#mensajeFinal{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.35rem,4.8vw,2.3rem);line-height:1.4;color:var(--rosa);max-width:24em}
 .volver{margin-top:3rem;border:none;color:var(--suave);font-size:.9rem;padding:.4rem .8rem}
 .volver:hover{background:transparent;color:var(--texto)}
 #vozBloque{text-align:center;margin-top:1rem}
@@ -109,6 +109,11 @@ main{animation:entra 1.2s ease}
 #fotoLaura img{display:block;max-width:min(100%,380px);max-height:55vh;width:auto;height:auto;margin:0 auto;border-radius:10px;border:1px solid rgba(244,163,184,.55);box-shadow:0 0 34px rgba(244,163,184,.28),0 18px 50px rgba(0,0,0,.5)}
 .fotoTexto{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.4;color:var(--rosa);max-width:22em;margin:0 auto 1.8rem}
 .canje{margin:1.4rem auto 0;max-width:26em;text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,4vw,1.35rem);line-height:1.5;color:var(--oro)}
+.finalPantalla{justify-content:flex-start;overflow-y:auto}
+#mensajeFinal{margin-top:auto}
+#mensajeFinal p{margin:0 0 1.4rem}
+#mensajeFinal p:last-child{color:var(--oro);font-size:1.15em;margin-bottom:0}
+.volver{margin-bottom:auto}
 </style>
 </head>
 <body class="cerrado">
@@ -134,7 +139,7 @@ main{animation:entra 1.2s ease}
 </div>
 
 <div class="finalPantalla" id="finalPantalla" hidden>
-  <p id="mensajeFinal"></p>
+  <div id="mensajeFinal"></div>
   <button class="volver" id="btnVolver">Volver</button>
 </div>
 
@@ -298,7 +303,11 @@ const CONFIG = {
     {t: "Última oportunidad para arrepentirte…", p: "Hay riesgo de sonrisa involuntaria. 😊", si: "Acepto el riesgo", no: "Todavía no"},
     {t: "Okey, okey. Ahora sí, la última.", p: "¿Prometes no reírte de mi voz?", si: "Lo prometo", no: "Todavía no"}
   ],
-  mensajeFinal: "Cada vez que quieras recordar esto, sabes dónde encontrarme. Te amo mucho mi Pekis.",
+  mensajeFinal: [
+    "Cada vez que quieras recordar esto, sabes dónde encontrarme.",
+    "Pase lo que pase, siempre podrás contar conmigo para lo que necesites, no importa lo que el futuro nos depare. Siempre seré tu fan número uno y tu apoyo incondicional.",
+    "Te amo mucho mi Pekis."
+  ],
   cierre: "Muchas gracias por existir y por haberte cruzado en mi camino, te amaré por siempre.",
 };
 /* ==================================== */
@@ -415,7 +424,7 @@ $("btnSorpresa").addEventListener("click", () => {
 const voz = $("voz");
 voz.src = CONFIG.voz;
 $("vozTexto").textContent = CONFIG.vozIntro;
-$("mensajeFinal").textContent = CONFIG.mensajeFinal;
+CONFIG.mensajeFinal.forEach(t => { const p = document.createElement("p"); p.textContent = t; $("mensajeFinal").appendChild(p); });
 let paso = 0, musicaPorVoz = false;
 function mostrarVozDlg(){
   const c = CONFIG.confirmaciones[paso];
